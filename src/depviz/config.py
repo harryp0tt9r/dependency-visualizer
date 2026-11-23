@@ -42,22 +42,6 @@ class Config:
     repository_path: Optional[str] = None
 
 
-def format_bool(value: bool) -> str:
-    """Записать логическое значение как ``true`` или ``false``."""
-    return "true" if value else "false"
-
-
-def format_config(config: Config) -> str:
-    """Сформировать вывод всех параметров в формате ``ключ=значение``."""
-    pairs = [
-        (KEY_PACKAGE, config.package),
-        (KEY_REPOSITORY, config.repository),
-        (KEY_TEST_MODE, format_bool(config.test_mode)),
-        (KEY_FILTER, config.package_filter),
-    ]
-    return "\n".join(f"{key}={value}" for key, value in pairs)
-
-
 def config_dir(path: str) -> str:
     """Вернуть папку файла конфигурации (для относительных путей)."""
     return os.path.dirname(path)

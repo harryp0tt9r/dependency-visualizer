@@ -1,4 +1,4 @@
-"""Тесты командной строки этапа 3."""
+"""Тесты командной строки этапа 5."""
 
 import os
 import subprocess
@@ -19,7 +19,7 @@ def test_success_prints_graph(write_config, capsys, monkeypatch):
     """После загрузки конфигурации печатаются связи графа."""
     graph = {"A": ["B"], "B": []}
     monkeypatch.setattr("depviz.cli.dependency_graph",
-                        lambda config, reverse=False: graph)
+                        lambda config: graph)
     code = main(["-c", write_config(build_rows())])
     captured = capsys.readouterr()
     assert code == EXIT_OK
@@ -40,7 +40,7 @@ def test_missing_default_config(tmp_path, monkeypatch, capsys):
 
 def test_dependency_error(write_config, capsys, monkeypatch):
     """Ошибка графа сообщается отдельно и даёт код 1."""
-    def fail(config, reverse=False):
+    def fail(config):
         raise ConfigError(["репозиторий недоступен"])
 
     monkeypatch.setattr("depviz.cli.dependency_graph", fail)
@@ -49,7 +49,8 @@ def test_dependency_error(write_config, capsys, monkeypatch):
     assert "репозиторий недоступен" in capsys.readouterr().err
 
 
-@pytest.mark.parametrize("argv", [["--unknown"], ["-c"], ["extra"]])
+@pytest.mark.parametrize("argv",
+                         [["--unknown"], ["-c"], ["extra"], ["--reverse"]])
 def test_argparse_errors_exit_with_code_two(argv, capsys):
     """Ошибки аргументов: argparse завершает работу с кодом 2."""
     with pytest.raises(SystemExit) as info:

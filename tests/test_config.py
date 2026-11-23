@@ -1,11 +1,10 @@
-"""Тесты загрузки, проверки и вывода параметров конфигурации."""
+"""Тесты загрузки и проверки параметров конфигурации."""
 
 import os
 
 import pytest
 
-from depviz.config import (ALL_KEYS, Config, REQUIRED_KEYS, format_config,
-                           load_config)
+from depviz.config import ALL_KEYS, Config, REQUIRED_KEYS, load_config
 from depviz.errors import ConfigError
 from samples import MAVEN_PACKAGE, MAVEN_REPOSITORY, build_rows
 
@@ -105,27 +104,6 @@ def test_false_spellings(write_config, spelling):
     """Все записи «лжи» выключают тестовый режим."""
     config = load_config(write_config(build_rows(test_mode=spelling)))
     assert config.test_mode is False
-
-
-def test_format_config_is_key_value_in_fixed_order(write_config):
-    """Вывод - четыре строки ``ключ=значение`` в фиксированном порядке."""
-    text = format_config(load_config(write_config(build_rows())))
-    assert text.splitlines() == [
-        f"package={MAVEN_PACKAGE}",
-        f"repository={MAVEN_REPOSITORY}",
-        "test_mode=false",
-        "filter=junit",
-    ]
-
-
-def test_format_config_normalizes_bool_and_keeps_repository(
-        write_config, repo_file):
-    """Булево печатается как true/false, репозиторий - как записан."""
-    rows = build_rows(package="A", repository=repo_file, test_mode="YES",
-                      filter=None)
-    lines = format_config(load_config(write_config(rows))).splitlines()
-    assert lines == ["package=A", f"repository={repo_file}",
-                     "test_mode=true", "filter="]
 
 
 def test_keys_constants_are_consistent():
